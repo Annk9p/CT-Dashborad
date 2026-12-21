@@ -904,7 +904,7 @@ const COLS = { shop: 'Shop Name', product: 'Product', type: 'Content type', topi
 const STATUSES = ['Done', 'In Progress', 'Draft', 'Reject', 'Stuck'];
 const BRANDS = ['EloopTH', 'Moov'];
 const BRAND_LABEL = { EloopTH: 'Eloop', Moov: 'Moov', MoovTH: 'Moov' };
-const DEFAULT_QUOTAS = { Moth:{eloop:1,moov:1}, Guild:{eloop:2,moov:1}, Yung:{eloop:1,moov:1}, View:{eloop:1,moov:0}, Wasu:{eloop:0,moov:2}, Nu:{eloop:1,moov:2}, Ann:{eloop:1,moov:1} };
+const DEFAULT_QUOTAS = { Moth:{eloop:1,moov:1}, Guild:{eloop:2,moov:1}, Yung:{eloop:1,moov:1}, View:{eloop:1,moov:0}, Tum:{eloop:0,moov:2}, Nu:{eloop:1,moov:2}, Ann:{eloop:1,moov:1} };
 
 /* ===== 1. i18n — ทุกข้อความผ่าน t() สองภาษา ===== */
 const DICT = {
@@ -1202,9 +1202,20 @@ function parseRows(data){
   }
   return out;
 }
-const getQuotas = () => storage.get('ELOOP_MOOV_QUOTAS') || JSON.parse(JSON.stringify(DEFAULT_QUOTAS));
+/* ชื่อที่เปลี่ยนในชีต — ย้ายโควต้าเดิมที่เก็บไว้ในเบราว์เซอร์มาที่ชื่อใหม่ จะได้ไม่มีชื่อเก่าค้างในตาราง */
+const RENAMED = { Wasu: 'Tum' };
+function getQuotas(){
+  const saved = storage.get('ELOOP_MOOV_QUOTAS');
+  if (!saved) return JSON.parse(JSON.stringify(DEFAULT_QUOTAS));
+  let changed = false;
+  for (const [was, now] of Object.entries(RENAMED)) {
+    if (saved[was]) { saved[now] = saved[now] || saved[was]; delete saved[was]; changed = true; }
+  }
+  if (changed) storage.set('ELOOP_MOOV_QUOTAS', saved);
+  return saved;
+}
 /* ลำดับครีเอเตอร์ประจำทีม — 7 คนนี้ขึ้นก่อนเสมอ ที่เหลือเรียงตามตัวอักษร */
-const PEOPLE_ORDER = ['Yung', 'Moth', 'View', 'Guild', 'Nu', 'Ann', 'Wasu'];
+const PEOPLE_ORDER = ['Yung', 'Moth', 'View', 'Guild', 'Nu', 'Ann', 'Tum'];
 const orderPeople = list => {
   const rank = n => { const i = PEOPLE_ORDER.findIndex(v => v.toLowerCase() === n.toLowerCase()); return i < 0 ? PEOPLE_ORDER.length : i; };
   return [...list].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
