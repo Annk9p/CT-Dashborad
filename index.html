@@ -876,7 +876,7 @@ mark.kpi-hl { background: var(--omnix-accent-soft); color: var(--omnix-accent); 
 <div class="ox-modal-mask" id="quota-modal" hidden>
   <div class="ox-modal" role="dialog" aria-modal="true" aria-labelledby="quota-title">
     <div class="ox-modal__head" id="quota-title" data-i18n="quota.title">ตั้งค่าโควต้าเป้าหมายรายสัปดาห์</div>
-    <div class="ox-modal__body"><p class="ox-xs ox-muted" data-i18n="quota.help">จำนวนคลิปต่อสัปดาห์ของแต่ละคน แยกแบรนด์ — บันทึกไว้ในเบราว์เซอร์นี้</p><div id="quota-list"></div></div>
+    <div class="ox-modal__body"><div class="ox-alert ox-alert--info ox-xs" id="quota-src">—</div><p class="ox-xs ox-muted" data-i18n="quota.help">จำนวนคลิปต่อสัปดาห์ของแต่ละคน แยกแบรนด์ — บันทึกไว้ในเบราว์เซอร์นี้</p><div id="quota-list"></div></div>
     <div class="ox-modal__foot">
       <button class="ox-btn ox-btn--ghost" type="button" id="quota-reset" data-i18n="quota.reset">คืนค่าเริ่มต้น</button>
       <span class="ox-topbar__spacer"></span>
@@ -907,6 +907,7 @@ const GOOGLE_API_KEY = 'AIzaSyDFxaqqQootO4LH9_5n5xVtndDaS8RDHmc';
    ปล่อยว่าง = ปิดการแก้ไข หน้าเว็บจะแสดงสถานะเป็นป้ายอ่านอย่างเดียวเหมือนเดิม */
 const SHEET_WRITE_URL = '';
 const SHEET_WRITE_TOKEN = '';
+const QUOTA_TAB = 'CT Quota';   // แท็บเก็บโควต้ารายสัปดาห์ (Name | Eloop | Moov) — ทุกเครื่องอ่านค่าเดียวกัน
 const YT_SHEET = { id: '1PLRGfQnKLG8mUy3wjjE5IrA_L925N_HL6d3stWRr9Cw', gid: '1450311646' };
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET.id}/gviz/tq?gid=${SHEET.gid}&tqx=out:json`;
 const COLS = { shop: 'Shop Name', product: 'Product', type: 'Content type', topic: 'Topic', title: 'title', url: 'URL', creator: 'Creator', status: 'Status', date: 'DATE', path: 'Path', recorder: 'Recorder', editor: 'Editor', actor: 'Actor', voice: 'Voice over' };
@@ -936,7 +937,7 @@ const DICT = {
     'h.recorder': 'ถ่าย (Recorder)', 'h.editor': 'ตัดต่อ (Editor)', 'h.actor': 'นักแสดง (Actor)', 'h.voice': 'พากย์ (Voice)', 'yt.allPlaylists': 'ทุก Playlist', 'yt.allOwners': 'ทุก Owner', 'yt.notStarted': 'ยังไม่เริ่ม', 'yt.search': 'ค้นหาหัวข้อ สินค้า หรือชื่อคน', 'yt.k.total': 'หัวข้อทั้งหมด (2026)', 'yt.k.done': 'เสร็จแล้ว (Done)', 'yt.k.wip': 'กำลังทำ (In Progress + Draft)', 'yt.k.todo': 'ยังไม่เริ่ม', 'yt.c.playlist': 'หัวข้อต่อ Playlist', 'yt.c.playlist.sub': 'แยกตามสถานะ', 'yt.c.status': 'สัดส่วนสถานะ', 'yt.c.status.sub': 'ทุกหัวข้อปี 2026 ตามตัวกรอง', 'yt.crew': 'บทบาททีมงาน — จำนวนหัวข้อต่อคน', 'yt.crew.sub': 'นับจากคอลัมน์ Owner / MC / Editor', 'yt.t.list': 'รายการหัวข้อ YouTube 2026', 'yt.shoot': 'วันถ่าย', 'yt.links': 'ลิงก์', 'yt.script': 'สคริปต์', 'yt.video': 'วิดีโอ', 'yt.ofTotal': '{p}% ของทั้งหมด', 'yt.topics': 'หัวข้อ', 'yt.updated': 'อัปเดตล่าสุด {t} · แหล่งข้อมูล: Google Sheet (YouTube Plan) · เฉพาะส่วน "Youtube 2026"', 'yt.noData': 'ยังไม่มีข้อมูล YouTube 2026', 'yt.noDataHint': 'ตรวจว่าชีตมีแถวหัวข้อ "Youtube 2026" และรัน update_data.sh', refreshed: 'โหลดข้อมูลแล้ว · {t}', newVersion: 'มีหน้าเว็บเวอร์ชันใหม่', reloadNow: 'โหลดใหม่', allPeople: 'ทุกคน (รวมภาระงาน)', 't.summary': 'รวมภาระงานทุกคน', 'h.ttTotal': 'TikTok รวม', 'h.ttTotalAll': 'รวมทั้งสองแบรนด์', 'h.amount': 'Total Amount', 'h.request': 'Request', 'h.ttTarget': 'เป้า TikTok', 'h.ytTotal': 'YouTube รวม', 'h.grand': 'รวมทั้งหมด', summarySub: 'TikTok: คลิปในช่วง {a} – {b} · YouTube: หัวข้อปี 2026 ทั้งหมด (นับตามบทบาท)', allPeopleName: 'ทุกคน', allPeopleQuota: 'ภาระงานรวมของทีม', updatedAt: 'ข้อมูลล่าสุด {t}', updatedStale: 'ข้อมูลล่าสุด {t} (เกิน 1 ชม.)', preview: 'ตัวอย่างคลิป', previewHint: 'คลิกแถวเพื่อดูตัวอย่างคลิป', noVideo: 'คลิปนี้ยังไม่มีลิงก์วิดีโอ', close: 'ปิด', 't.crew': 'บทบาททีมงาน — จำนวนคลิปต่อคน', 't.crew.sub': 'นับจากคอลัมน์ Recorder / Editor / Actor / Voice over', crewSub: '{n} คลิป · {p} คน', copyTopic: 'คัดลอกหัวข้อ', copiedTopic: 'คัดลอกหัวข้อแล้ว', nSelected: 'เลือก {n} รายการ', clear: 'ล้าง', noneSelected: 'ยังไม่เลือก', ofClips: 'จาก {n} คลิปในช่วงนี้', allPlatforms: 'ทุกแพลตฟอร์ม', 'yt.role': 'บทบาท', 'yt.noTarget': 'YouTube ไม่มีโควต้ารายสัปดาห์', 'yt.topics2026': 'หัวข้อปี 2026 ทั้งหมด', summarySubYT: 'YouTube: หัวข้อปี 2026 ทั้งหมด (นับตามบทบาท Owner / MC / Editor)', summarySubTT: 'TikTok: คลิปในช่วง {a} – {b} (นับจากคอลัมน์ Creator) · Total Amount = เป้าเต็มช่วง {w} สัปดาห์ · ตัวเลขเล็ก = เป้าสะสมถึงวันนี้', amtTip: 'เป้าเต็มช่วง = โควต้า {q} คลิป/สัปดาห์ × {w} สัปดาห์ · ถึงวันนี้ควรได้ {d} ({e} สัปดาห์ที่ผ่านไปแล้ว)', dueNow: 'ถึงวันนี้ {n}', vsDue: 'เทียบเป้าถึงวันนี้ {n} คลิป', amtHeadTip: 'เป้าเต็มของช่วงที่เลือก = โควต้าต่อสัปดาห์ × ทุกสัปดาห์ในช่วงนั้น · บรรทัดเล็ก \'ถึงวันนี้\' คือเป้าสะสมเท่าที่เวลาผ่านไปแล้ว ใช้ดูว่าตามทันหรือไม่ · แก้โควต้าได้ที่ปุ่ม \'ตั้งค่าโควต้า\' ในหน้าภาพรวม', byStatus: 'แยกตามสถานะ', 'h.date': 'วันที่', 'h.brand': 'แบรนด์', 'h.product': 'สินค้า', 'h.type': 'ประเภท', 'h.topic': 'หัวข้อคลิป', 'h.file': 'ไฟล์', 'h.actions': 'นำไปใช้',
     'ph.search': 'ค้นหาหัวข้อ สินค้า ประเภท หรือชื่อคน', 'ph.search2': 'ค้นหาหัวข้อหรือสินค้า', 'ph.search3': 'ค้นหาตามหัวข้อหรือสินค้า เช่น E29, iPhone 18, ชาร์จเร็ว, ฟิล์ม',
     're.done': 'Done — แนะนำสำหรับยิงแอด', 'sort.newest': 'ล่าสุดก่อน', 'sort.oldest': 'เก่าสุดก่อน',
-    'quota.btn': 'ตั้งค่าโควต้า', 'quota.title': 'ตั้งค่าโควต้าเป้าหมายรายสัปดาห์', 'quota.help': 'จำนวนคลิปต่อสัปดาห์ของแต่ละคน แยกแบรนด์ — บันทึกไว้ในเบราว์เซอร์นี้', 'quota.reset': 'คืนค่าเริ่มต้น', 'quota.save': 'บันทึกโควต้า', 'quota.saved': 'บันทึกโควต้าแล้ว', 'quota.resetDone': 'คืนค่าเริ่มต้นแล้ว', 'quota.confirm': 'คืนค่าโควต้าเริ่มต้นทั้งหมด?',
+    'quota.btn': 'ตั้งค่าโควต้า', 'quota.title': 'ตั้งค่าโควต้าเป้าหมายรายสัปดาห์', 'quota.help': 'จำนวนคลิปต่อสัปดาห์ของแต่ละคน แยกแบรนด์ — บันทึกไว้ในเบราว์เซอร์นี้', 'quota.reset': 'คืนค่าเริ่มต้น', 'quota.save': 'บันทึกโควต้า', 'quota.saved': 'บันทึกโควต้าแล้ว', 'quota.savedSheet': 'บันทึกโควต้าลงชีตแล้ว ทุกเครื่องจะเห็นค่าเดียวกัน', 'quota.savedLocal': 'บันทึกไว้ในเบราว์เซอร์นี้เท่านั้น (ยังไม่ได้ตั้งค่าเขียนกลับชีต)', 'quota.saveFailed': 'บันทึกลงชีตไม่สำเร็จ ({e})', 'quota.fromSheet': 'ค่าปัจจุบันอ่านจากชีตแท็บ \'{tab}\' — แก้แล้วทุกเครื่องเห็นเหมือนกัน', 'quota.fromLocal': 'ยังไม่มีแท็บโควต้าในชีต — ค่านี้เก็บอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น เครื่องอื่นอาจเห็นไม่ตรงกัน', 'quota.resetDone': 'คืนค่าเริ่มต้นแล้ว', 'quota.confirm': 'คืนค่าโควต้าเริ่มต้นทั้งหมด?',
     'st.Done': 'โพสต์แล้ว', 'st.In Progress': 'รอตั้งโพสต์', 'st.Draft': 'ตั้งเวลาแล้ว', 'st.Reject': 'มีการแก้ไข', 'st.Stuck': 'ติดปัญหา',
     loading: 'กำลังโหลดข้อมูลจาก Google Sheet…', loadFail: 'โหลดไม่สำเร็จ', updated: 'อัปเดตล่าสุด {t} · แหล่งข้อมูล: {src} · {n} คลิป',
     'err.net': 'โหลดข้อมูลไม่สำเร็จ — เข้าถึง Google Sheet ไม่ได้ (ตรวจอินเทอร์เน็ตหรือสิทธิ์แชร์ "ทุกคนที่มีลิงก์")', 'warn.partial': 'กำลังอ่านผ่าน gviz ซึ่งเห็นเฉพาะแถวที่ไม่ได้ยุบกลุ่ม/ซ่อนในชีต ({n} คลิป) — ให้ครบทุกแถว: เผยแพร่แท็บนี้เป็น CSV แล้วใส่ลิงก์ใน PUB_CSV_URL', 'src.api': 'Google Sheets API (อ่านสด)', 'warn.api': 'อ่านผ่าน Google Sheets API ไม่สำเร็จ ({e}) — กำลังใช้ข้อมูลสำรอง ตรวจ API key, การจำกัดโดเมน และสิทธิ์แชร์ของชีต', 'src.pub': 'Google Sheet (เผยแพร่ CSV)', 'src.gviz': 'Google Sheet (gviz — เฉพาะแถวที่ไม่ยุบ)', 'src.snap': 'Google Sheet snapshot — รัน update_data.sh เพื่ออัปเดต', 'err.fmt': 'โหลดข้อมูลไม่สำเร็จ — ไม่พบคอลัมน์ {c} ในชีต',
@@ -964,7 +965,7 @@ const DICT = {
     'h.recorder': 'Recorder', 'h.editor': 'Editor', 'h.actor': 'Actor', 'h.voice': 'Voice over', 'yt.allPlaylists': 'All playlists', 'yt.allOwners': 'All owners', 'yt.notStarted': 'Not started', 'yt.search': 'Search topic, product or person', 'yt.k.total': 'Total topics (2026)', 'yt.k.done': 'Done', 'yt.k.wip': 'In progress + Draft', 'yt.k.todo': 'Not started', 'yt.c.playlist': 'Topics per playlist', 'yt.c.playlist.sub': 'By status', 'yt.c.status': 'Status share', 'yt.c.status.sub': 'All 2026 topics matching filters', 'yt.crew': 'Crew roles — topics per person', 'yt.crew.sub': 'From the Owner / MC / Editor columns', 'yt.t.list': 'YouTube 2026 topics', 'yt.shoot': 'Shoot date', 'yt.links': 'Links', 'yt.script': 'Script', 'yt.video': 'Video', 'yt.ofTotal': '{p}% of total', 'yt.topics': 'topics', 'yt.updated': 'Updated {t} · Source: Google Sheet (YouTube Plan) · "Youtube 2026" section only', 'yt.noData': 'No YouTube 2026 data yet', 'yt.noDataHint': 'Check the sheet has a "Youtube 2026" header row and run update_data.sh', refreshed: 'Data loaded · {t}', newVersion: 'A newer version of this page is available', reloadNow: 'Reload', allPeople: 'All people (workload summary)', 't.summary': 'Workload summary — all people', 'h.ttTotal': 'TikTok total', 'h.ttTotalAll': 'Both brands', 'h.amount': 'Total Amount', 'h.request': 'Request', 'h.ttTarget': 'TikTok target', 'h.ytTotal': 'YouTube total', 'h.grand': 'Grand total', summarySub: 'TikTok: clips in {a} – {b} · YouTube: all 2026 topics (by role)', allPeopleName: 'All people', allPeopleQuota: 'Team workload summary', updatedAt: 'Data updated {t}', updatedStale: 'Data updated {t} (over 1 h ago)', preview: 'Clip preview', previewHint: 'Click a row to preview the clip', noVideo: 'This clip has no video link yet', close: 'Close', 't.crew': 'Crew roles — clips per person', 't.crew.sub': 'From the Recorder / Editor / Actor / Voice over columns', crewSub: '{n} clips · {p} people', copyTopic: 'Copy topic', copiedTopic: 'Topic copied', nSelected: '{n} selected', clear: 'Clear', noneSelected: 'None selected', ofClips: 'of {n} clips this period', allPlatforms: 'All platforms', 'yt.role': 'Role', 'yt.noTarget': 'YouTube has no weekly quota', 'yt.topics2026': 'All 2026 topics', summarySubYT: 'YouTube: all 2026 topics, counted by Owner / MC / Editor role', summarySubTT: 'TikTok: clips between {a} and {b} (by the Creator column) · Total Amount = full target for {w} weeks · small figure = target due so far', amtTip: 'Full-period target = {q} clips/week × {w} weeks · due so far {d} ({e} weeks elapsed)', dueNow: 'due now {n}', vsDue: 'against {n} due so far', amtHeadTip: 'Full target for the selected period = weekly quota × every week in it · the small \'due now\' line is the target accrued so far, to see whether the work is keeping up · Edit quotas with the \'Set quotas\' button on the Overview tab', byStatus: 'By status', 'h.date': 'Date', 'h.brand': 'Brand', 'h.product': 'Product', 'h.type': 'Type', 'h.topic': 'Topic', 'h.file': 'File', 'h.actions': 'Use',
     'ph.search': 'Search topic, product, type or creator', 'ph.search2': 'Search topic or product', 'ph.search3': 'Search by topic or product, e.g. E29, iPhone 18, fast charge, film',
     're.done': 'Done — recommended for ads', 'sort.newest': 'Newest first', 'sort.oldest': 'Oldest first',
-    'quota.btn': 'Set quotas', 'quota.title': 'Weekly target quotas', 'quota.help': 'Clips per week for each creator, per brand — saved in this browser', 'quota.reset': 'Reset to defaults', 'quota.save': 'Save quotas', 'quota.saved': 'Quotas saved', 'quota.resetDone': 'Defaults restored', 'quota.confirm': 'Reset all quotas to defaults?',
+    'quota.btn': 'Set quotas', 'quota.title': 'Weekly target quotas', 'quota.help': 'Clips per week for each creator, per brand — saved in this browser', 'quota.reset': 'Reset to defaults', 'quota.save': 'Save quotas', 'quota.saved': 'Quotas saved', 'quota.savedSheet': 'Quotas saved to the sheet — every machine now sees the same values', 'quota.savedLocal': 'Saved in this browser only (writing back to the sheet is not set up yet)', 'quota.saveFailed': 'Could not save to the sheet ({e})', 'quota.fromSheet': 'Values come from the \'{tab}\' tab — edits apply on every machine', 'quota.fromLocal': 'No quota tab in the sheet yet — these values live in this browser only, so other machines may differ', 'quota.resetDone': 'Defaults restored', 'quota.confirm': 'Reset all quotas to defaults?',
     'st.Done': 'Posted', 'st.In Progress': 'Awaiting post', 'st.Draft': 'Scheduled', 'st.Reject': 'Needs edits', 'st.Stuck': 'Blocked',
     loading: 'Loading data from Google Sheets…', loadFail: 'Load failed', updated: 'Updated {t} · Source: {src} · {n} clips',
     'err.net': 'Could not load data — Google Sheet unreachable (check connection or "anyone with the link" sharing)', 'warn.partial': 'Reading via gviz, which only sees rows that are not collapsed/hidden in the sheet ({n} clips) — for all rows, publish this tab as CSV and set PUB_CSV_URL', 'src.api': 'Google Sheets API (live)', 'warn.api': 'Google Sheets API read failed ({e}) — using fallback data. Check the API key, its website restrictions and the sheet sharing setting', 'src.pub': 'Google Sheet (published CSV)', 'src.gviz': 'Google Sheet (gviz — visible rows only)', 'src.snap': 'Google Sheet snapshot — run update_data.sh to refresh', 'err.fmt': 'Could not load data — column {c} not found in the sheet',
@@ -1224,6 +1225,7 @@ function parseRows(data){
 /* ชื่อที่เปลี่ยนในชีต — ย้ายโควต้าเดิมที่เก็บไว้ในเบราว์เซอร์มาที่ชื่อใหม่ จะได้ไม่มีชื่อเก่าค้างในตาราง */
 const RENAMED = { Wasu: 'Tum' };
 function getQuotas(){
+  if (SHEET_QUOTAS) return JSON.parse(JSON.stringify(SHEET_QUOTAS));   // ชีตเป็นแหล่งจริง ทุกเครื่องตรงกัน
   const saved = storage.get('ELOOP_MOOV_QUOTAS');
   if (!saved) return JSON.parse(JSON.stringify(DEFAULT_QUOTAS));
   let changed = false;
@@ -1296,6 +1298,26 @@ async function sheetTitle(id, gid){
   if (!hit) throw new Error(`sheet gid ${gid} not found`);
   return SHEET_TITLES[key] = hit.properties.title;
 }
+/* อ่านทั้งแท็บจากชื่อแท็บตรง ๆ (ไม่ต้องหา gid) */
+async function fetchApiRowsByTitle(id, title){
+  const range = encodeURIComponent(`'${title.replace(/'/g, "''")}'`);
+  const j = await apiJson(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values/${range}?majorDimension=ROWS&valueRenderOption=FORMATTED_VALUE&key=${GOOGLE_API_KEY}`);
+  return j.values || [];
+}
+/* โควต้าจากชีต — แถวแรกเป็นหัวตาราง จากนั้น ชื่อ | Eloop | Moov */
+let SHEET_QUOTAS = null, QUOTA_SRC = 'default';
+async function loadQuotas(){
+  if (!GOOGLE_API_KEY) return;
+  try {
+    const rows = await fetchApiRowsByTitle(SHEET.id, QUOTA_TAB);
+    const out = {};
+    rows.slice(1).forEach(r => {
+      const n = (r[0] || '').trim(); if (!n) return;
+      out[n] = { eloop: Math.max(0, parseInt(r[1], 10) || 0), moov: Math.max(0, parseInt(r[2], 10) || 0) };
+    });
+    if (Object.keys(out).length) { SHEET_QUOTAS = out; QUOTA_SRC = 'sheet'; }
+  } catch { /* ยังไม่มีแท็บ CT Quota — ใช้ค่าในเครื่องไปก่อน */ }
+}
 async function fetchApiRows(id, gid){
   const title = await sheetTitle(id, gid);
   const range = encodeURIComponent(`'${title.replace(/'/g, "''")}'`);
@@ -1327,6 +1349,7 @@ async function loadSheet(){
     else { data = await fetchGvizRows(); SOURCE = 'gviz'; LOADED_AT = new Date(); }
     ALL = parseRows(data);
     refreshStatuses();
+    await loadQuotas();
     YEARS = [...new Set(ALL.map(c => c.year).filter(Boolean))].sort((a, b) => b - a);
     const sel = document.getElementById('sel-year'); sel.innerHTML = YEARS.map(y => `<option value="${y}">${y}</option>`).join('');
     if (!YEARS.includes(S.year)) S.year = YEARS[0];
@@ -2000,14 +2023,36 @@ $('plan-modal').addEventListener('click', e => { if (e.target === e.currentTarge
 $('plan-topic').addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') savePlan(); });
 
 function openQuota(){
+  $('quota-src').textContent = QUOTA_SRC === 'sheet' ? t('quota.fromSheet', { tab: QUOTA_TAB }) : t('quota.fromLocal');
+  $('quota-src').className = 'ox-alert ' + (QUOTA_SRC === 'sheet' ? 'ox-alert--info' : 'ox-alert--warning');
   $('quota-list').innerHTML = Object.entries(getQuotas()).map(([n, q]) => `<div class="kpi-quota-row"><strong>${esc(n)}</strong><label>Eloop <input type="number" min="0" max="20" class="ox-control" value="${q.eloop}" data-name="${esc(n)}" data-brand="eloop"></label><label>Moov <input type="number" min="0" max="20" class="ox-control" value="${q.moov}" data-name="${esc(n)}" data-brand="moov"></label></div>`).join('');
   $('quota-modal').hidden = false;
 }
 const closeQuota = () => $('quota-modal').hidden = true;
 on('btn-quota', 'click', openQuota); on('quota-cancel', 'click', closeQuota);
 $('quota-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeQuota(); });
-on('quota-save', 'click', () => { const next = {}; $('quota-list').querySelectorAll('input').forEach(i => { const n = i.dataset.name; next[n] = next[n] || { eloop: 0, moov: 0 }; next[n][i.dataset.brand] = Math.max(0, parseInt(i.value, 10) || 0); }); storage.set('ELOOP_MOOV_QUOTAS', next); closeQuota(); toast(t('quota.saved')); render(); });
-on('quota-reset', 'click', () => { if (confirm(t('quota.confirm'))) { storage.set('ELOOP_MOOV_QUOTAS', DEFAULT_QUOTAS); closeQuota(); toast(t('quota.resetDone')); render(); } });
+function readQuotaForm(){
+  const next = {};
+  $('quota-list').querySelectorAll('input').forEach(i => { const n = i.dataset.name; next[n] = next[n] || { eloop: 0, moov: 0 }; next[n][i.dataset.brand] = Math.max(0, parseInt(i.value, 10) || 0); });
+  return next;
+}
+/* บันทึกโควต้า — มีลิงก์ Apps Script ก็เขียนกลับชีตให้ทุกเครื่องเห็นเหมือนกัน ไม่มีก็เก็บในเครื่องนี้พร้อมเตือน */
+async function saveQuotas(next){
+  if (!SHEET_WRITE_URL) { storage.set('ELOOP_MOOV_QUOTAS', next); SHEET_QUOTAS = null; QUOTA_SRC = 'local'; closeQuota(); toast(t('quota.savedLocal')); render(); return; }
+  const btn = $('quota-save'); btn.disabled = true;
+  try {
+    const rows = Object.entries(next).map(([n, q]) => [n, q.eloop, q.moov]);
+    const r = await fetch(SHEET_WRITE_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ token: SHEET_WRITE_TOKEN, action: 'quota', tab: QUOTA_TAB, rows }) });
+    const j = await r.json().catch(() => null);
+    if (!j || !j.ok) throw new Error(j && j.error ? j.error : `http ${r.status}`);
+    SHEET_QUOTAS = next; QUOTA_SRC = 'sheet'; closeQuota(); toast(t('quota.savedSheet')); render();
+  } catch (e) {
+    toast(t('quota.saveFailed', { e: e.message }));
+  } finally { btn.disabled = false; }
+}
+on('quota-save', 'click', () => saveQuotas(readQuotaForm()));
+on('quota-reset', 'click', () => { if (confirm(t('quota.confirm'))) saveQuotas(JSON.parse(JSON.stringify(DEFAULT_QUOTAS))); });
 
 on('preview-close', 'click', closePreview);
 $('preview-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closePreview(); });

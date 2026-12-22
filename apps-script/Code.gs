@@ -18,12 +18,15 @@ var SHEET_ID = '139OFW8jnXZ6PgelZ6zEVo9Fp0bRUbnbaVvvaM56jBuA';
 var TAB_NAME = 'Tiktok Post Plan 2025';
 var STATUS_COL = 11;   // K
 var TOPIC_COL = 7;     // G — ใช้ตรวจว่าเขียนถูกแถว
-var ALLOWED = ['Done', 'In Progress', 'Draft', 'Reject', 'Stuck'];
+var ALLOWED = ['Done', 'In Progress', 'Draft', 'Reject', 'Stuck', 'Assign Taskme', 'Open'];
+var QUOTA_TAB = 'CT Quota';   // แท็บโควต้ารายสัปดาห์ สร้างให้อัตโนมัติถ้ายังไม่มี
 
 function doPost(e) {
   try {
     var body = JSON.parse(e.postData.contents);
     if (TOKEN && body.token !== TOKEN) return out({ ok: false, error: 'bad token' });
+
+    if (body.action === 'quota') return saveQuota(body);
 
     var row = parseInt(body.row, 10);
     if (!row || row < 2) return out({ ok: false, error: 'bad row' });
@@ -44,6 +47,24 @@ function doPost(e) {
   } catch (err) {
     return out({ ok: false, error: String(err) });
   }
+}
+
+/* เขียนโควต้าทั้งแท็บใหม่: หัวตาราง + แถว [ชื่อ, Eloop, Moov] */
+function saveQuota(body) {
+  var rows = body.rows;
+  if (!rows || !rows.length) return out({ ok: false, error: 'no rows' });
+  var ss = SpreadsheetApp.openById(SHEET_ID);
+  var name = body.tab || QUOTA_TAB;
+  var sheet = ss.getSheetByName(name) || ss.insertSheet(name);
+  var data = [['Name', 'Eloop', 'Moov']];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    data.push([String(r[0]), Math.max(0, parseInt(r[1], 10) || 0), Math.max(0, parseInt(r[2], 10) || 0)]);
+  }
+  sheet.clear();
+  sheet.getRange(1, 1, data.length, 3).setValues(data);
+  sheet.setFrozenRows(1);
+  return out({ ok: true, tab: name, rows: data.length - 1 });
 }
 
 function doGet() {
