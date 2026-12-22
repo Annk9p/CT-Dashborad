@@ -698,7 +698,7 @@ mark.kpi-hl { background: var(--omnix-accent-soft); color: var(--omnix-accent); 
     </div>
     <div class="ox-kpi-grid">
       <div class="ox-kpi"><div class="ox-kpi__label" data-i18n="k.myTarget">เป้าหมายช่วงนี้</div><div class="ox-kpi__value" id="my-k-target">—</div><div class="ox-kpi__delta" id="my-d-target">—</div></div>
-      <div class="ox-kpi"><div class="ox-kpi__label" data-i18n="k.done">โพสต์แล้ว (Done)</div><div class="ox-kpi__value" id="my-k-done">—</div><div class="ox-kpi__delta" id="my-d-done">—</div></div>
+      <div class="ox-kpi"><div class="ox-kpi__label" data-i18n="k.done" id="my-l-done">โพสต์แล้ว (Done)</div><div class="ox-kpi__value" id="my-k-done">—</div><div class="ox-kpi__delta" id="my-d-done">—</div></div>
       <div class="ox-kpi"><div class="ox-kpi__label" data-i18n="k.todo">คงเหลือต้องทำ</div><div class="ox-kpi__value" id="my-k-bal">—</div><div class="ox-kpi__delta" id="my-d-bal">—</div></div>
       <div class="ox-kpi"><div class="ox-kpi__label" data-i18n="k.pct">ความสำเร็จ</div><div class="ox-kpi__value" id="my-k-pct">—</div><div class="ox-kpi__delta" id="my-d-pct">—</div></div>
     </div>
@@ -902,7 +902,14 @@ const SHEET_WRITE_TOKEN = '';
 const YT_SHEET = { id: '1PLRGfQnKLG8mUy3wjjE5IrA_L925N_HL6d3stWRr9Cw', gid: '1450311646' };
 const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET.id}/gviz/tq?gid=${SHEET.gid}&tqx=out:json`;
 const COLS = { shop: 'Shop Name', product: 'Product', type: 'Content type', topic: 'Topic', title: 'title', url: 'URL', creator: 'Creator', status: 'Status', date: 'DATE', path: 'Path', recorder: 'Recorder', editor: 'Editor', actor: 'Actor', voice: 'Voice over' };
-const STATUSES = ['Done', 'In Progress', 'Draft', 'Reject', 'Stuck'];
+const STATUS_ORDER = ['Done', 'In Progress', 'Draft', 'Reject', 'Stuck'];   // ลำดับที่อยากให้ขึ้นก่อน ถ้าชีตยังมีใช้อยู่
+let STATUSES = [...STATUS_ORDER];
+/* อ่านสถานะทั้งหมดที่มีจริงในชีต แล้วเรียงของเดิมไว้หน้า ของใหม่ต่อท้าย */
+function refreshStatuses(){
+  const found = new Set(ALL.map(c => c.status).filter(Boolean));
+  const list = [...STATUS_ORDER.filter(v => found.has(v)), ...[...found].filter(v => !STATUS_ORDER.includes(v)).sort()];
+  STATUSES = list.length ? list : [...STATUS_ORDER];
+}
 const BRANDS = ['EloopTH', 'Moov'];
 const BRAND_LABEL = { EloopTH: 'Eloop', Moov: 'Moov', MoovTH: 'Moov' };
 const DEFAULT_QUOTAS = { Moth:{eloop:1,moov:1}, Guild:{eloop:2,moov:1}, Yung:{eloop:1,moov:1}, View:{eloop:1,moov:0}, Tum:{eloop:0,moov:2}, Nu:{eloop:1,moov:2}, Ann:{eloop:1,moov:1} };
@@ -914,7 +921,7 @@ const DICT = {
     refresh: 'รีเฟรชข้อมูล', csv: 'ดาวน์โหลด CSV', reload: 'โหลดใหม่', 'tab.manager': 'ภาพรวม', 'tab.personal': 'CT Workload', 'tab.reuse': 'คลังวิดีโอ',
     'p.this_week': 'สัปดาห์นี้', 'p.last_week': 'สัปดาห์ก่อน', 'p.this_month': 'เดือนนี้', 'p.last_month': 'เดือนก่อน', 'p.all_year': 'ทั้งปี', 'p.custom': 'กำหนดเอง', to: 'ถึง',
     allBrands: 'ทุกแบรนด์', allStatus: 'ทุกสถานะ', allTypes: 'ทุกประเภท', creators: 'ครีเอเตอร์', status: 'สถานะ', all: 'ทั้งหมด', perPage: 'แสดงต่อหน้า', prev: 'ก่อนหน้า', next: 'ถัดไป', cancel: 'ยกเลิก',
-    'k.target': 'เป้าหมายรวม (คลิป)', 'k.done': 'โพสต์แล้ว (Done)', 'k.bal': 'ขาด / เกินเป้า', 'k.pct': 'ความสำเร็จ', 'k.myTarget': 'เป้าหมายช่วงนี้', 'k.todo': 'คงเหลือต้องทำ',
+    'k.target': 'เป้าหมายรวม (คลิป)', 'k.done': 'โพสต์แล้ว (Done)', 'k.bal': 'ขาด / เกินเป้า', 'k.pct': 'ความสำเร็จ', 'k.myTarget': 'เป้าหมายช่วงนี้', 'k.todo': 'คงเหลือต้องทำ', 'k.clipsOf': 'คลิป: {s}',
     'c.trend': 'คลิปที่โพสต์แล้วตามช่วงเวลา', 'c.trendAny': 'จำนวนคลิปตามช่วงเวลา', 'c.peopleAny': 'ครีเอเตอร์', 'c.people': 'ครีเอเตอร์', 'c.people.sub': 'เรียงจากมากไปน้อย', 'c.type': 'ประเภทคลิป', 'c.type.sub': 'เฉพาะที่โพสต์แล้ว (Done)',
     't.matrix': 'ผลงานรายบุคคล เทียบเป้าหมาย', 't.clips': 'รายการคลิปตามเงื่อนไข', 't.myClips': 'รายการคลิป', 't.reuse': 'คลิปพร้อมนำไปใช้', 't.reuse.sub': 'คลิกแถวเพื่อดูตัวอย่างคลิป · คัดลอกลิงก์ TikTok หรือที่อยู่ไฟล์ต้นฉบับได้ทันที',
     'h.creator': 'ครีเอเตอร์', 'h.elT': 'Eloop เป้า', 'h.elD': 'Eloop โพสต์', 'h.mvT': 'Moov เป้า', 'h.mvD': 'Moov โพสต์', 'h.target': 'รวมเป้า', 'h.done': 'โพสต์แล้ว', 'h.gap': 'ขาด/เกิน', 'h.pct': 'ความสำเร็จ', 'h.status': 'สถานะ',
@@ -942,7 +949,7 @@ const DICT = {
     refresh: 'Refresh data', csv: 'Download CSV', reload: 'Reload', 'tab.manager': 'Overview', 'tab.personal': 'CT Workload', 'tab.reuse': 'Video library',
     'p.this_week': 'This week', 'p.last_week': 'Last week', 'p.this_month': 'This month', 'p.last_month': 'Last month', 'p.all_year': 'Whole year', 'p.custom': 'Custom', to: 'to',
     allBrands: 'All brands', allStatus: 'All statuses', allTypes: 'All types', creators: 'Creators', status: 'Status', all: 'All', perPage: 'Per page', prev: 'Previous', next: 'Next', cancel: 'Cancel',
-    'k.target': 'Total target (clips)', 'k.done': 'Posted (Done)', 'k.bal': 'Short / over target', 'k.pct': 'Achievement', 'k.myTarget': 'Target this period', 'k.todo': 'Remaining to do',
+    'k.target': 'Total target (clips)', 'k.done': 'Posted (Done)', 'k.bal': 'Short / over target', 'k.pct': 'Achievement', 'k.myTarget': 'Target this period', 'k.todo': 'Remaining to do', 'k.clipsOf': 'Clips: {s}',
     'c.trend': 'Posted clips over time', 'c.trendAny': 'Clips over time', 'c.peopleAny': 'Creators', 'c.people': 'Creators', 'c.people.sub': 'Sorted high to low', 'c.type': 'Content Type', 'c.type.sub': 'Posted (Done) only',
     't.matrix': 'Per-creator delivery vs target', 't.clips': 'Clips matching filters', 't.myClips': 'Clips', 't.reuse': 'Ready-to-use clips', 't.reuse.sub': 'Click a row to preview the clip · copy the TikTok link or source file path instantly',
     'h.creator': 'Creator', 'h.elT': 'Eloop target', 'h.elD': 'Eloop posted', 'h.mvT': 'Moov target', 'h.mvD': 'Moov posted', 'h.target': 'Target', 'h.done': 'Posted', 'h.gap': 'Gap', 'h.pct': 'Achievement', 'h.status': 'Status',
@@ -1042,6 +1049,8 @@ const ICO = { up: 'm12 5-7 7 1.4 1.4L11 8.8V19h2V8.8l4.6 4.6L19 12z', down: 'm12
   copy: 'M14 8H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM4 20V10h10l.002 10H4zM20 2H10c-1.1 0-2 .9-2 2v2h2V4h10v10h-2v2h2c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z',
   ext: 'M13 3l3.3 3.3-7 7 1.4 1.4 7-7L21 11V3zM19 19H5V5h7V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7z' };
 const ico = n => `<svg class="ox-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[n]}"/></svg>`;
+const stName = v => { const k = 'st.' + v; return (DICT[LANG] && DICT[LANG][k]) || DICT.th[k] || ''; };
+const stFull = v => stName(v) ? `${v} · ${stName(v)}` : v;
 const STATUS_BADGE = { Done: 'success', 'In Progress': 'warning', Draft: 'info', Reject: 'accent', Stuck: 'danger' };
 const BADGE_COLOR = { success: 'var(--omnix-success-fg)', warning: 'var(--omnix-dot-warning)', info: 'var(--omnix-info-fg)', accent: 'var(--omnix-accent)', danger: 'var(--omnix-danger-fg)' };
 const statusColor = st => BADGE_COLOR[STATUS_BADGE[st]] || 'var(--omnix-chart-other)';
@@ -1049,9 +1058,9 @@ const planColor = st => BADGE_COLOR[PLAN_BADGE[st]] || 'var(--omnix-accent)';
 /* แก้สถานะได้เมื่อมีลิงก์ Apps Script และข้อมูลมาจากแหล่งที่เลขแถวตรงกับชีต (gviz ข้ามแถวที่ซ่อน) */
 const canEditStatus = () => !!SHEET_WRITE_URL && SOURCE !== 'gviz';
 const statusCell = c => canEditStatus() && c.sheetRow
-  ? `<select class="ox-control kpi-status-sel" data-set-status="${c.id}" aria-label="${t('h.status')}">${STATUSES.map(v => `<option value="${v}"${v === c.status ? ' selected' : ''}>${v} · ${t('st.' + v)}</option>`).join('')}</select>`
+  ? `<select class="ox-control kpi-status-sel" data-set-status="${c.id}" aria-label="${t('h.status')}">${STATUSES.map(v => `<option value="${v}"${v === c.status ? ' selected' : ''}>${esc(stFull(v))}</option>`).join('')}</select>`
   : badgeStatus(c.status);
-const badgeStatus = s => STATUS_BADGE[s] ? `<span class="ox-badge ox-badge--${STATUS_BADGE[s]}" title="${t('st.' + s)}">${s}</span>` : `<span class="ox-badge">${esc(s || '—')}</span>`;
+const badgeStatus = s => STATUS_BADGE[s] ? `<span class="ox-badge ox-badge--${STATUS_BADGE[s]}" title="${esc(stName(s))}">${s}</span>` : `<span class="ox-badge" title="${esc(s || '')}">${esc(s || '—')}</span>`;
 const brandVar = b => `var(--brand-${/^moov/i.test(b) ? 'moov' : 'eloop'})`;
 const badgeBrand = b => `<span class="ox-badge" style="--c:${brandVar(b)}">${BRAND_LABEL[b] || esc(b)}</span>`;
 const badgeType = ty => ty ? `<span class="ox-badge">${esc(ty)}</span>` : '<span class="ox-muted">—</span>';
@@ -1309,6 +1318,7 @@ async function loadSheet(){
     else if (await loadSnapshot()) { data = window.SHEET_SNAPSHOT.rows; SOURCE = 'snap'; LOADED_AT = window.SHEET_SNAPSHOT.fetched_at; }
     else { data = await fetchGvizRows(); SOURCE = 'gviz'; LOADED_AT = new Date(); }
     ALL = parseRows(data);
+    refreshStatuses();
     YEARS = [...new Set(ALL.map(c => c.year).filter(Boolean))].sort((a, b) => b - a);
     const sel = document.getElementById('sel-year'); sel.innerHTML = YEARS.map(y => `<option value="${y}">${y}</option>`).join('');
     if (!YEARS.includes(S.year)) S.year = YEARS[0];
@@ -1380,20 +1390,20 @@ function renderManager(){
   const weeks = targetWeeks(st.start, st.end);
   $('mgr-period-label').textContent = t('period', { a: thDate(st.start), b: thDate(st.end), w: weeks });
   renderDropdown($('dd-creators'), staffNames, st.creators, v => v, next => { st.creators = next; st.page = 1; renderManager(); });
-  renderDropdown($('dd-statuses'), STATUSES, st.statuses, v => `${v} · ${t('st.' + v)}`, next => { st.statuses = next; st.page = 1; renderManager(); });
+  renderDropdown($('dd-statuses'), STATUSES, st.statuses, stFull, next => { st.statuses = next; st.page = 1; renderManager(); });
 
   const base = CLIPS.filter(c => (st.brand === 'all' || c.shop === st.brand) && inRange(c, st.start, st.end));
   const isAllCr = st.creators.length === 0, crSet = new Set(st.creators.filter(v => v !== '__none').map(s => s.toLowerCase()));
   const byCreator = c => isAllCr || crSet.has(c.creator.toLowerCase());
-  const visible = base.filter(byCreator), doneVisible = visible.filter(c => c.status === 'Done');
-  /* สถานะที่เลือกจากแถบสถานะ/เมนู — ไม่เลือก = ดูเฉพาะ Done เหมือนเดิม · ['__none'] = ไม่ตรงสถานะไหน */
+  const visible = base.filter(byCreator);
+  /* สถานะที่เลือกจากแถบสถานะ/เมนู — ไม่เลือก = ทุกสถานะที่มีในชีต · ['__none'] = ไม่ตรงสถานะไหน */
   const isAllSt = st.statuses.length === 0, stSet = new Set(st.statuses);
   const isAllTy = st.types.length === 0, tySet = new Set(st.types);
   const byType = c => isAllTy || tySet.has(c.type || t('unknownType'));
-  const byStatus = c => isAllSt ? c.status === 'Done' : stSet.has(c.status);
-  const sel = (isAllSt ? visible : visible.filter(c => stSet.has(c.status))).filter(byType);
-  const chartSet = (isAllSt ? doneVisible : sel).filter(byType);   // กราฟหลัก/โดนัท = ตามทุกตัวกรอง
-  const stLabel = isAllSt ? t('c.type.sub') : t('byStatusN', { s: st.statuses.filter(v => v !== '__none').join(' · ') || t('none') });
+  const byStatus = c => isAllSt || stSet.has(c.status);
+  const sel = visible.filter(c => (isAllSt || stSet.has(c.status)) && byType(c));
+  const chartSet = sel.filter(byType);   // กราฟหลัก/โดนัท = ตามทุกตัวกรอง · ไม่เลือกสถานะ = ทุกสถานะในชีต
+  const stLabel = isAllSt ? t('allStatus') : t('byStatusN', { s: st.statuses.filter(v => v !== '__none').join(' · ') || t('none') });
   const staff = computeStaff(base, st.start, st.end, st.brand, quotas).filter(s => isAllCr || crSet.has(s.name.toLowerCase())).sort((a, b) => b.done - a.done);
   const T = staff.reduce((a, s) => a + s.target, 0), D = staff.reduce((a, s) => a + s.done, 0), bal = T - D, P = pctOf(D, T);
   const len = daysBetween(st.start, st.end), pEnd = addDays(st.start, -1), pStart = addDays(pEnd, -(len - 1));
@@ -1414,16 +1424,16 @@ function renderManager(){
   const actBrands = BRANDS.filter(b => st.brand === 'all' || b === st.brand);
   const series = actBrands.map(b => ({ label: BRAND_LABEL[b], data: buckets.map(k => counts[`${b}|${k}`] || 0), borderColor: brandColor(b), backgroundColor: brandColor(b), pointHoverBackgroundColor: brandColor(b), pointHoverBorderColor: tok('--omnix-surface') }));
   legend($('lg-trend'), series.length > 1 ? series.map(s => [s.label, s.borderColor]) : []);
-  $('ttl-trend').textContent = t(isAllSt ? 'c.trend' : 'c.trendAny');
+  $('ttl-trend').textContent = t('c.trendAny');
   $('sub-trend').textContent = `${daily ? t('daily') : t('weekly')} · ${rangeLabel} · ${stLabel}`;
   chartState('c-trend', chartSet.length ? '' : 'empty', rangeLabel);
   if (window.Chart) charts.trend = new Chart($('c-trend'), { type: 'line', data: { labels: buckets.map(k => fmtD(toD(k))), datasets: series },
     options: { interaction: { mode: 'index', intersect: false }, scales: { x: { grid: noGrid, ticks: { maxTicksLimit: 10, maxRotation: 0 } }, y: { beginAtZero: true, grid: gridOpts(), border: { display: false }, ticks: { precision: 0, maxTicksLimit: 5 } } }, plugins: { tooltip: { callbacks: { label: i => ` ${i.dataset.label}: ${i.parsed.y} ${t('clips')}` } } } } });
   /* กราฟรอง 1 */
-  const peopleSource = base.filter(c => byStatus(c) && byType(c));   // ไม่กรองครีเอเตอร์ จะได้กดสลับคนจากกราฟได้
+  const peopleSource = base.filter(c => byStatus(c) && byType(c));   // byStatus: ไม่เลือก = ทุกสถานะ   // ไม่กรองครีเอเตอร์ จะได้กดสลับคนจากกราฟได้
   const pc = {}; peopleSource.forEach(c => { const n = c.creator || t('unknownType'); pc[n] = (pc[n] || 0) + 1; });
   const peopleList = Object.entries(pc).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), peopleTotal = peopleList.reduce((a, x) => a + x[1], 0);
-  $('ttl-people').textContent = t(isAllSt ? 'c.people' : 'c.peopleAny');
+  $('ttl-people').textContent = t('c.peopleAny');
   $('sub-people').textContent = `${t('c.people.sub')} · ${stLabel} · ${t('clickPick')}`;
   chartState('c-people', peopleTotal ? '' : 'empty', rangeLabel);
   drawDonut('people', 'c-people', 'lg-people', peopleList, {
@@ -1496,15 +1506,15 @@ function renderPersonalYT(name, qs){
   S.exportRows = rows.map(x => x.r);
 }
 function renderMyStatusDD(){
-  renderDropdown(document.getElementById('dd-my-statuses'), STATUSES, S.my.statuses, v => `${v} · ${t('st.' + v)}`, next => { S.my.statuses = next; renderPersonal(); });
+  renderDropdown(document.getElementById('dd-my-statuses'), STATUSES, S.my.statuses, stFull, next => { S.my.statuses = next; renderPersonal(); });
 }
 /* สถานะที่ใช้นับงาน — ไม่เลือก = นับเฉพาะ Done · ['__none'] = ไม่ตรงสถานะไหน */
 function myStatusSet(){
   const picks = S.my.statuses.filter(v => v !== '__none');
   if (S.my.statuses.includes('__none')) return new Set();
-  return new Set(picks.length ? picks : ['Done']);
+  return new Set(picks.length ? picks : STATUSES);   // ไม่เลือก = "ทั้งหมด" คือทุกสถานะที่มีในชีต
 }
-const myStatusLabel = () => { const p = S.my.statuses.filter(v => v !== '__none'); return S.my.statuses.includes('__none') ? t('noneSelected') : p.length ? p.join(' · ') : 'Done'; };
+const myStatusLabel = () => { const p = S.my.statuses.filter(v => v !== '__none'); return S.my.statuses.includes('__none') ? t('noneSelected') : p.length ? p.join(' · ') : t('all'); };
 function renderMyCreatorDD(){
   renderDropdown(document.getElementById('dd-my-creators'), myPeopleNames(), S.my.creators, v => v, next => { S.my.creators = next; renderPersonal(); });
 }
@@ -1552,6 +1562,7 @@ function renderSummary(){
   const people = `${rows.length} ${LANG === 'th' ? 'คน' : 'people'}`;
   $('my-k-target').textContent = showTT ? fmtN(T('target')) : '—';
   setDelta($('my-d-target'), '', showTT ? `${people} · ${weeksAll} ${LANG === 'th' ? 'สัปดาห์' : 'weeks'}${running ? ` · ${t('dueNow', { n: fmtN(T('targetDue')) })}` : ''}` : `${people} · ${t('yt.noTarget')}`);
+  $('my-l-done').textContent = showTT ? t('k.clipsOf', { s: myStatusLabel() }) : t('k.done');
   $('my-k-done').textContent = fmtN(showTT ? T('doneSel') : T('ytDone')); setDelta($('my-d-done'), '', showTT ? `${myStatusLabel()} · ${t('ofClips', { n: fmtN(T('tt')) })}` : `YouTube ${T('ytTot')}`);
   /* โหมด YouTube ไม่มีโควต้า — วัดจากหัวข้อที่เสร็จแล้วแทน */
   const base = showTT ? { done: T('doneSel'), total: T('target') } : { done: T('ytDone'), total: T('ytTopics') };
@@ -1588,6 +1599,7 @@ function renderPersonal(){
   const pick3 = (e, m) => st.brand === 'EloopTH' ? e : st.brand === 'Moov' ? m : e + m;
   const T = pick3(elT, mvT), Tdue = pick3(elDue, mvDue), D = pick3(elD, mvD), gap = T - D, P = pctOf(D, running ? Tdue : T);
   $('my-k-target').textContent = T ? fmtN(T) : '—'; setDelta($('my-d-target'), '', (st.brand === 'all' ? t('myTargetSub', { e: elT, m: mvT, w: weeksAll }) : t('myTargetSubBrand', { b: st.brand, w: weeksAll })) + (running ? ` · ${t('dueNow', { n: fmtN(Tdue) })}` : ''));
+  $('my-l-done').textContent = t('k.done');
   $('my-k-done').textContent = fmtN(D); setDelta($('my-d-done'), '', st.brand === 'all' ? t('myDoneSub', { e: elD, m: mvD }) : t('fromTarget', { n: T }));
   $('my-k-bal').textContent = T ? (gap > 0 ? fmtN(gap) : `+${fmtN(-gap)}`) : '—'; setDelta($('my-d-bal'), gap > 0 ? 'down' : 'up', gap > 0 ? t('todo', { n: gap }) : gap === 0 ? t('metAll') : t('over', { n: -gap }));
   $('my-k-pct').textContent = T ? `${P}%` : '—'; setDelta($('my-d-pct'), P >= 100 ? 'up' : P < 70 ? 'down' : '', running ? t('vsDue', { n: fmtN(Tdue) }) : `${thDate(st.start)} – ${thDate(st.end)}`);
@@ -1598,7 +1610,7 @@ function renderPersonal(){
   const rows = period.filter(c => (st.brand === 'all' || c.shop === st.brand) && (stAll || (!stNone && stSel.includes(c.status))) && (!qs || `${c.topic} ${c.title} ${c.product} ${c.type}`.toLowerCase().includes(qs))).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
   $('my-count').textContent = fmtN(rows.length);
   const inBrand = period.filter(c => st.brand === 'all' || c.shop === st.brand);
-  $('my-status-counts').innerHTML = `<span class="ox-xs ox-muted">${t('byStatus')}:</span>` + STATUSES.map(k => `<span class="ox-badge ox-badge--${STATUS_BADGE[k]} ${!stAll && !stSel.includes(k) ? 'is-dim' : ''}" data-st="${k}" role="button" tabindex="0" title="${t('st.' + k)}">${k}<span class="ox-num">${inBrand.filter(c => c.status === k).length}</span></span>`).join('');
+  $('my-status-counts').innerHTML = `<span class="ox-xs ox-muted">${t('byStatus')}:</span>` + STATUSES.map(k => `<span class="ox-badge ${STATUS_BADGE[k] ? 'ox-badge--' + STATUS_BADGE[k] : ''} ${!stAll && !stSel.includes(k) ? 'is-dim' : ''}" data-st="${esc(k)}" role="button" tabindex="0" title="${esc(stName(k))}">${k}<span class="ox-num">${inBrand.filter(c => c.status === k).length}</span></span>`).join('');
   $('my-status-counts').onclick = e => { const b = e.target.closest('[data-st]'); if (!b) return; toggleStatus(b.dataset.st); };
   $('my-rows').innerHTML = rows.length === 0 ? emptyRow(9, t('noMatch'), t('noMatchHint')) : rows.map((c, i) => `<tr class="is-clickable" data-pv="tt:${c.id}" title="${t('previewHint')}"><td class="is-num ox-muted">${i + 1}</td><td class="ox-num is-nowrap">${thDate(c.date)}</td><td>${badgeBrand(c.shop)}</td><td>${esc(c.product || '—')}</td><td>${badgeType(c.type)}</td><td class="is-topic">${topicCell(c, st.q)}</td><td>${statusCell(c)}</td><td class="is-nowrap">${btnCopy(c.path, t('copyPath'), t('copiedPath')) || '<span class="ox-muted">—</span>'}</td><td>${btnOpen(c)}</td></tr>`).join('');
   S.exportRows = rows;
@@ -1771,7 +1783,7 @@ function renderStatusLegend(){
     `<button type="button" class="ox-chip kpi-st-btn${on ? '' : ' is-active'}" data-status="__all" aria-pressed="${!on}">${t('all')}</button>` +
     STATUSES.map(s => {
       const act = sel.includes(s);
-      return `<button type="button" class="ox-chip kpi-st-btn${act ? ' is-active' : ''}${on && !act ? ' is-dim' : ''}" data-status="${esc(s)}" aria-pressed="${act}" title="${t('st.' + s)}"><span class="ox-badge ox-badge--${STATUS_BADGE[s]}">${s}</span> ${t('st.' + s)}</button>`;
+      return `<button type="button" class="ox-chip kpi-st-btn${act ? ' is-active' : ''}${on && !act ? ' is-dim' : ''}" data-status="${esc(s)}" aria-pressed="${act}" title="${esc(stFull(s))}"><span class="ox-badge ${STATUS_BADGE[s] ? 'ox-badge--' + STATUS_BADGE[s] : ''}">${esc(s)}</span> ${esc(stName(s))}</button>`;
     }).join('') +
     (multi ? `<span class="ox-xs ox-muted">${t('multiHint')}</span>` : '');
 }
@@ -1827,10 +1839,10 @@ function renderCal(){
     const cls = ['kpi-cal__day', out && 'is-out', s === TODAY && 'is-today', s < TODAY && 'is-past'].filter(Boolean).join(' ');
     html += `<div class="${cls}" role="gridcell" data-day="${s}"><div class="kpi-cal__head"><span class="kpi-cal__num">${d.getDate()}</span>${items.length ? `<span class="kpi-cal__count">${items.length}</span>` : ''}</div>`;
     html += shown.map(it => it.kind === 'clip'
-      ? `<button type="button" class="kpi-cal__item" style="--c:${brandVar(it.shop)}" data-clip="${it.id}" title="${esc(`${PLAT_LABEL[platformOf(it)]} · ${it.status} · ${t('st.' + it.status)} · ${it.creator} · ${it.topic || it.title}`)}"><span class="ox-dot" style="background:${statusColor(it.status)}"></span>${platIcon(platformOf(it))}${esc(it.topic || it.title || it.product || '—')}</button>`
+      ? `<button type="button" class="kpi-cal__item" style="--c:${brandVar(it.shop)}" data-clip="${it.id}" title="${esc(`${PLAT_LABEL[platformOf(it)]} · ${stFull(it.status)} · ${it.creator} · ${it.topic || it.title}`)}"><span class="ox-dot" style="background:${statusColor(it.status)}"></span>${platIcon(platformOf(it))}${esc(it.topic || it.title || it.product || '—')}</button>`
       : `<button type="button" class="kpi-cal__item is-plan" data-plan="${it.id}" title="${esc(`${PLAT_LABEL[it.channel || 'tiktok']} · ${t('cal.st.' + it.status)} · ${it.creator || ''} · ${it.topic}`)}"><span class="ox-dot" style="background:${planColor(it.status)}"></span>${platIcon(it.channel || 'tiktok')}${esc(it.topic)}</button>`).join('');
     if (items.length > 3) html += `<button type="button" class="kpi-cal__more" data-more="${s}">${expanded ? t('cal.less') : t('cal.more', { n: items.length - 3 })}</button>`;
-    html += `<div class="kpi-cal__dots">${items.slice(0, 4).map(it => `<span class="kpi-cal__dot ${it.kind === 'plan' ? 'is-plan' : ''}" style="--c:${it.kind === 'plan' ? planColor(it.status) : statusColor(it.status)}" title="${esc(it.kind === 'plan' ? t('cal.st.' + it.status) : `${it.status} · ${t('st.' + it.status)}`)}"></span>`).join('')}${items.length > 4 ? `<span class="kpi-cal__dotmore">+${items.length - 4}</span>` : ''}</div>`;
+    html += `<div class="kpi-cal__dots">${items.slice(0, 4).map(it => `<span class="kpi-cal__dot ${it.kind === 'plan' ? 'is-plan' : ''}" style="--c:${it.kind === 'plan' ? planColor(it.status) : statusColor(it.status)}" title="${esc(it.kind === 'plan' ? t('cal.st.' + it.status) : stFull(it.status))}"></span>`).join('')}${items.length > 4 ? `<span class="kpi-cal__dotmore">+${items.length - 4}</span>` : ''}</div>`;
     html += '</div>';
   }
   $('cal-grid').innerHTML = html;
