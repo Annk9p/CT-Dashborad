@@ -1291,9 +1291,11 @@ async function apiJson(url){
   if (!r.ok) throw new Error(j?.error?.message || `http ${r.status}`);
   return j;
 }
+const SHEET_TABS = {};   // id → รายชื่อแท็บทั้งหมด (ใช้เช็กว่ามีแท็บโควต้าหรือยัง)
 async function sheetTitle(id, gid){
   const key = `${id}|${gid}`; if (SHEET_TITLES[key]) return SHEET_TITLES[key];
   const j = await apiJson(`https://sheets.googleapis.com/v4/spreadsheets/${id}?fields=sheets.properties(sheetId,title)&key=${GOOGLE_API_KEY}`);
+  SHEET_TABS[id] = (j.sheets || []).map(x => x.properties.title);
   const hit = (j.sheets || []).find(s => String(s.properties.sheetId) === String(gid));
   if (!hit) throw new Error(`sheet gid ${gid} not found`);
   return SHEET_TITLES[key] = hit.properties.title;
@@ -1308,6 +1310,7 @@ async function fetchApiRowsByTitle(id, title){
 let SHEET_QUOTAS = null, QUOTA_SRC = 'default';
 async function loadQuotas(){
   if (!GOOGLE_API_KEY) return;
+  if (SHEET_TABS[SHEET.id] && !SHEET_TABS[SHEET.id].includes(QUOTA_TAB)) return;   // ยังไม่มีแท็บโควต้า ไม่ต้องยิงให้เปลือง
   try {
     const rows = await fetchApiRowsByTitle(SHEET.id, QUOTA_TAB);
     const out = {};
